@@ -1,5 +1,7 @@
 # 5-axis robot arm with gripper (URDF)
 
+**▶ Try it in your browser:** https://mhisyam-collab.github.io/arm5dof-urdf/
+
 A simple teaching model of a **5-DOF articulated arm with a parallel-jaw gripper**, written in plain URDF using only boxes and cylinders (no mesh files). You can move it with sliders in two ways:
 
 1. **In the browser**: open the web viewer (no install needed).
