@@ -1,0 +1,291 @@
+<?xml version="1.0"?>
+<!--
+  arm5dof.urdf : 5-axis (5-DOF) articulated arm with a parallel-jaw gripper
+  ========================================================================
+  Joint chain (all revolute unless noted):
+    J1 base_yaw     (z)   base_link -> turret_link
+    J2 shoulder     (y)   turret_link -> upper_arm_link
+    J3 elbow        (y)   upper_arm_link -> forearm_link
+    J4 wrist_pitch  (y)   forearm_link -> wrist_link
+    J5 wrist_roll   (z)   wrist_link -> gripper_base_link
+    Gripper: left_finger_joint (prismatic) + right_finger_joint (mimics left)
+    tool0: fixed tool-centre-point (TCP) frame between the fingertips
+  Units: metres, kilograms, radians.  Only primitive shapes, so no mesh files needed.
+  Zero pose = arm pointing straight up, gripper closed.
+-->
+<robot name="arm5dof">
+  <material name="grey"><color rgba="0.35 0.37 0.40 1"/></material>
+  <material name="dark"><color rgba="0.15 0.16 0.18 1"/></material>
+  <material name="orange"><color rgba="1.0 0.48 0.1 1"/></material>
+  <material name="white"><color rgba="0.92 0.93 0.95 1"/></material>
+  <material name="blue"><color rgba="0.18 0.45 0.85 1"/></material>
+
+  <!-- Fixed base: a round pedestal 0.14 m wide, 0.04 m tall -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.07" length="0.04"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.07" length="0.04"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.00135833" ixy="0" ixz="0" iyy="0.00135833" iyz="0" izz="0.00245"/>
+    </inertial>
+  </link>
+
+  <!-- J1: base yaw about z -->
+  <joint name="base_yaw" type="revolute">
+    <parent link="base_link"/>
+    <child link="turret_link"/>
+    <origin xyz="0 0 0.04" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="20" velocity="1.5"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Turret: rotates on the base and carries the shoulder -->
+  <link name="turret_link">
+    <visual>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.065" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.09 0.03"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.065" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.09 0.03"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <mass value="0.5"/>
+      <inertia ixx="0.000579167" ixy="0" ixz="0" iyy="0.000579167" iyz="0" izz="0.000625"/>
+    </inertial>
+  </link>
+
+  <!-- J2: shoulder pitch about y -->
+  <joint name="shoulder" type="revolute">
+    <parent link="turret_link"/>
+    <child link="upper_arm_link"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="20" velocity="1.5"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Upper arm: 0.25 m -->
+  <link name="upper_arm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.07"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.03" length="0.07"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.125" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.25"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.125" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.04 0.25"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.125" rpy="0 0 0"/>
+      <mass value="0.4"/>
+      <inertia ixx="0.00213667" ixy="0" ixz="0" iyy="0.00213667" iyz="0" izz="0.000106667"/>
+    </inertial>
+  </link>
+
+  <!-- J3: elbow pitch about y -->
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <origin xyz="0 0 0.25" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.3562" upper="2.3562" effort="15" velocity="1.5"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Forearm: 0.20 m -->
+  <link name="forearm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.026" length="0.06"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.026" length="0.06"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.10" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 0.2"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.10" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 0.2"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.10" rpy="0 0 0"/>
+      <mass value="0.3"/>
+      <inertia ixx="0.00103063" ixy="0" ixz="0" iyy="0.00103063" iyz="0" izz="6.125e-05"/>
+    </inertial>
+  </link>
+
+  <!-- J4: wrist pitch about y -->
+  <joint name="wrist_pitch" type="revolute">
+    <parent link="forearm_link"/>
+    <child link="wrist_link"/>
+    <origin xyz="0 0 0.20" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.7453" upper="1.7453" effort="8" velocity="2.0"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Wrist: 0.06 m -->
+  <link name="wrist_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.022" length="0.05"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
+      <geometry><cylinder radius="0.022" length="0.05"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.03 0.06"/></geometry>
+      <material name="orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.03 0.06"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="3.75e-05" ixy="0" ixz="0" iyy="3.75e-05" iyz="0" izz="1.5e-05"/>
+    </inertial>
+  </link>
+
+  <!-- J5: wrist roll about z -->
+  <joint name="wrist_roll" type="revolute">
+    <parent link="wrist_link"/>
+    <child link="gripper_base_link"/>
+    <origin xyz="0 0 0.06" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="5" velocity="2.5"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Gripper palm: fingers slide along its y axis -->
+  <link name="gripper_base_link">
+    <visual>
+      <origin xyz="0 0 0.005" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.02" length="0.01"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.005" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.02" length="0.01"/></geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.09 0.02"/></geometry>
+      <material name="dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <geometry><box size="0.03 0.09 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.02" rpy="0 0 0"/>
+      <mass value="0.1"/>
+      <inertia ixx="7.08333e-05" ixy="0" ixz="0" iyy="1.08333e-05" iyz="0" izz="7.5e-05"/>
+    </inertial>
+  </link>
+
+  <!-- Gripper: left finger opens along +y (0 = closed, 0.03 m = fully open) -->
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="gripper_base_link"/>
+    <child link="left_finger_link"/>
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.03" effort="20" velocity="0.05"/>
+    <dynamics damping="0.1" friction="0.0"/>
+  </joint>
+
+  <!-- Left finger -->
+  <link name="left_finger_link">
+    <visual>
+      <origin xyz="0 0.005 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.01 0.05"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.005 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.01 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0.005 0.025" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.33333e-06" ixy="0" ixz="0" iyy="4.83333e-06" iyz="0" izz="8.33333e-07"/>
+    </inertial>
+  </link>
+
+  <!-- Right finger mirrors the left one (mimic joint), so one slider drives both -->
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="gripper_base_link"/>
+    <child link="right_finger_link"/>
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0" upper="0.03" effort="20" velocity="0.05"/>
+    <dynamics damping="0.1" friction="0.0"/>
+    <mimic joint="left_finger_joint" multiplier="1" offset="0"/>
+  </joint>
+
+  <!-- Right finger -->
+  <link name="right_finger_link">
+    <visual>
+      <origin xyz="0 -0.005 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.01 0.05"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.005 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.01 0.05"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 -0.005 0.025" rpy="0 0 0"/>
+      <mass value="0.02"/>
+      <inertia ixx="4.33333e-06" ixy="0" ixz="0" iyy="4.83333e-06" iyz="0" izz="8.33333e-07"/>
+    </inertial>
+  </link>
+
+  <!-- Tool centre point (TCP), between the fingertips. Use it for forward/inverse kinematics. -->
+  <joint name="tool0_joint" type="fixed">
+    <parent link="gripper_base_link"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.07" rpy="0 0 0"/>
+  </joint>
+  <link name="tool0"/>
+
+</robot>
