@@ -92,5 +92,4 @@ python3 tools/embed_urdf.py
 ```
 
 ## License
-
-MIT
+MJIIT, Universiti Teknologi Malaysia
